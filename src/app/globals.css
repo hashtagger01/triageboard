@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --bg: #070a0f;
+  --surface: #0e141e;
+  --border: #1e293b;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgba(2, 6, 12, 0.8);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.table-wrapper {
+  overflow: auto;
+  max-block-size: min(560px, 72vh);
+  container-type: inline-size;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.triage-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.triage-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: #111926;
+}
+
+.triage-table th,
+.triage-table td {
+  padding: 0.75rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+@container (width < 680px) {
+  .triage-table,
+  .triage-table thead,
+  .triage-table tbody,
+  .triage-table tr,
+  .triage-table th,
+  .triage-table td {
+    display: block;
+  }
+
+  .triage-table thead {
+    display: none;
+  }
+
+  .triage-table tr {
+    border-bottom: 2px solid var(--border);
+    padding: 0.5rem 0;
+  }
+
+  .triage-table td:nth-child(2)::before { content: "Asset: "; color: var(--muted); }
+  .triage-table td:nth-child(3)::before { content: "Severity: "; color: var(--muted); }
+  .triage-table td:nth-child(4)::before { content: "CVSS: "; color: var(--muted); }
+  .triage-table td:nth-child(5)::before { content: "Status: "; color: var(--muted); }
+  .triage-table td:nth-child(6)::before { content: "MITRE: "; color: var(--muted); }
+  .triage-table td:nth-child(7)::before { content: "Owner: "; color: var(--muted); }
+}
