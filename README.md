@@ -1,5 +1,7 @@
 # TriageBoard
 
+**Live Demo:** [triageboard-alpha.vercel.app](https://triageboard-alpha.vercel.app/)
+
 Full-stack Next.js and TypeScript workspace for triaging SOC alerts, AppSec findings, and vulnerability remediation workflows. Integrates directly with structured JSON reports exported by [soc-log-analyzer](https://github.com/hashtagger01/soc-log-analyzer).
 
 ## Architecture
