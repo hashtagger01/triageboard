@@ -1,15 +1,24 @@
 # TriageBoard
 
-Full-stack Next.js and TypeScript workspace for triaging SOC alerts, AppSec findings, and vulnerability remediation workflows. Integrates directly with JSON reports exported by [soc-log-analyzer](https://github.com/hashtagger01/soc-log-analyzer).
+Full-stack Next.js and TypeScript workspace for triaging SOC alerts, AppSec findings, and vulnerability remediation workflows. Integrates directly with structured JSON reports exported by [soc-log-analyzer](https://github.com/hashtagger01/soc-log-analyzer).
 
-## Features
+## Architecture
 
-- **Full-Stack REST API (`/api/incidents`, `/api/import`, `/api/health`):** Typed request validation, workflow state tracking (`OPEN -> IN_REVIEW -> PATCHED -> VERIFIED`), and immutable per-incident audit logs.
-- **Direct `soc-log-analyzer` Ingestion:** Paste JSON output from `soc-log-analyzer analyze --format json` to create tracked remediation items with MITRE ATT&CK technique mapping.
-- **Application Security Hardening:**
-  - Strict HTTP security headers (`Content-Security-Policy` with `frame-ancestors 'none'` and `object-src 'none'`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Permissions-Policy`).
-  - Spreadsheet formula-injection neutralization (`escapeCsvFormula`) on CSV exports (`=`, `+`, `-`, `@` prefix escaping).
-  - Accessible native `<dialog>` workflows and container-responsive triage table.
+```mermaid
+flowchart LR
+    CLI["soc-log-analyzer JSON / Manual Finding"] --> API["App Router API<br/>(/api/import · /api/incidents)"]
+    API --> Val["Typed Schema & MITRE<br/>Technique Validation"]
+    Val --> Store["Incident Store + Audit Trail<br/>(data/incidents.json · /tmp fallback)"]
+    Store --> UI["Responsive Triage Table &<br/>Native &lt;dialog&gt; Workflow"]
+    UI --> CSV["CSV Export<br/>(escapeCsvFormula Protected)"]
+```
+
+## Application Security & Design Controls
+
+- **HTTP Hardening (`next.config.ts`):** Enforces `Content-Security-Policy` (`frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, and `Permissions-Policy`.
+- **Spreadsheet Formula-Injection Mitigation:** `escapeCsvFormula` neutralizes leading `=`, `+`, `-`, `@`, tab, and carriage-return characters prior to CSV download so exported log strings cannot execute formulas in Excel or Google Sheets.
+- **Typed State Transitions & Audit Log:** Validates MITRE ATT&CK format (`T\d{4}`), CVSS bounds (`0.0–10.0`), and status workflows (`OPEN -> IN_REVIEW -> PATCHED -> VERIFIED`), appending timestamped actor entries per mutation.
+- **Serverless-Safe Storage Fallback (`src/lib/store.ts`):** Uses writable local `data/incidents.json` for local/container runs and automatically switches to `os.tmpdir()` when running under read-only serverless environments.
 
 ## Local Development & Verification
 
@@ -22,7 +31,7 @@ npm run build
 npm start
 ```
 
-Open `http://localhost:3000`.
+- Verified `4/4` unit tests (`node --test`), zero ESLint errors, zero TypeScript errors, and clean Next.js production build across `/`, `/api/health`, `/api/import`, `/api/incidents`, and `/api/incidents/[id]`.
 
 ## Author
 

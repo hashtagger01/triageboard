@@ -1,7 +1,25 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { constants, accessSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { Incident, Severity, TriageStatus } from "./types";
+
+function getStorePath(): string {
+  if (process.env.TRIAGEBOARD_STORE_PATH) {
+    return process.env.TRIAGEBOARD_STORE_PATH;
+  }
+  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    return path.join(os.tmpdir(), "triageboard-incidents.json");
+  }
+  const projectData = path.join(process.cwd(), "data", "incidents.json");
+  const dataDir = path.dirname(projectData);
+  try {
+    mkdirSync(dataDir, { recursive: true });
+    accessSync(dataDir, constants.W_OK);
+    return projectData;
+  } catch {
+    return path.join(os.tmpdir(), "triageboard-incidents.json");
+  }
+}
 
 const SEED_INCIDENTS: Incident[] = [
   {
@@ -105,23 +123,10 @@ const SEED_INCIDENTS: Incident[] = [
   },
 ];
 
-function getStorePath(): string {
-  if (process.env.TRIAGEBOARD_STORE_PATH) {
-    return process.env.TRIAGEBOARD_STORE_PATH;
-  }
-  const projectData = path.join(process.cwd(), "data", "incidents.json");
-  try {
-    mkdirSync(path.dirname(projectData), { recursive: true });
-    return projectData;
-  } catch {
-    return path.join(os.tmpdir(), "triageboard-incidents.json");
-  }
-}
-
 export function readIncidents(): Incident[] {
   const filePath = getStorePath();
   try {
-    const raw = readFileSync(filePath, "utf-8");
+    const raw = readFileSync(/*turbopackIgnore: true*/ filePath, "utf-8");
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) return parsed as Incident[];
   } catch {
@@ -133,8 +138,8 @@ export function readIncidents(): Incident[] {
 
 export function writeIncidents(items: Incident[]): void {
   const filePath = getStorePath();
-  mkdirSync(path.dirname(filePath), { recursive: true });
-  writeFileSync(filePath, JSON.stringify(items, null, 2), "utf-8");
+  mkdirSync(/*turbopackIgnore: true*/ path.dirname(filePath), { recursive: true });
+  writeFileSync(/*turbopackIgnore: true*/ filePath, JSON.stringify(items, null, 2), "utf-8");
 }
 
 export function nextIncidentId(items: Incident[]): string {
